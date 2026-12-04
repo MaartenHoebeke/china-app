@@ -1,0 +1,63 @@
+@let r = horoscopeService.reading();
+
+<section class="mp-card flow-card" aria-label="Angular Signals Architecture Flow">
+  <header class="mp-card-header">
+    <span class="mp-mini-badge">
+      <span class="mp-mini-dot"></span>
+      代码流向解析 · Angular Signals Flow (Service → Component → View)
+    </span>
+    <span class="mp-tag">教学视图 · Study Guide</span>
+  </header>
+
+  <div class="flow-body">
+    <div class="pipeline-grid">
+      <!-- Stage 1: Services -->
+      <div class="stage-box">
+        <span class="stage-step">1. SERVICE (State &amp; API)</span>
+        <h4><code>&#64;Injectable</code> + Signals</h4>
+        <p>Private writable <code>signal()</code> stores single source of truth:</p>
+        <ul class="live-vals">
+          <li><code>#birthDate</code>: <strong>{{ horoscopeService.birthDate() }}</strong></li>
+          <li><code>#selectedCity</code>: <strong>{{ weatherService.selectedCity().nameZh }}</strong></li>
+          <li><code>#now</code>: <strong>{{ clockService.timeString() }}</strong></li>
+        </ul>
+      </div>
+
+      <!-- Stage 2: Computed Signals -->
+      <div class="stage-box">
+        <span class="stage-step">2. COMPUTED (Derivations)</span>
+        <h4><code>computed(() =&gt; ...)</code></h4>
+        <p>Automatically recalculates whenever an upstream signal changes:</p>
+        <ul class="live-vals">
+          <li><code>reading().fullTitleZh</code>: <strong>{{ r.fullTitleZh }} ({{ r.fullTitleEn }})</strong></li>
+          <li><code>reading().force</code>: <strong>{{ r.force.hanzi }} {{ r.force.nameEn }}</strong></li>
+          <li><code>mainSummary()</code>: <strong>{{ weatherService.mainSummary() }}</strong></li>
+        </ul>
+      </div>
+
+      <!-- Stage 3: Component -->
+      <div class="stage-box">
+        <span class="stage-step">3. COMPONENT (Bridge)</span>
+        <h4><code>inject(Service)</code></h4>
+        <p>Standalone components inject services without manual <code>subscribe()</code>:</p>
+        <ul class="live-vals">
+          <li><code>WeatherTimeCardComponent</code></li>
+          <li><code>HoroscopeCardComponent</code></li>
+          <li><code>SocialShareCardComponent</code></li>
+        </ul>
+      </div>
+
+      <!-- Stage 4: View -->
+      <div class="stage-box">
+        <span class="stage-step">4. VIEW (Template &amp; Events)</span>
+        <h4><code>&#64;if</code> / <code>&#64;for</code> / <code>(click)</code></h4>
+        <p>DOM updates surgically; user actions call service methods to close the loop:</p>
+        <ul class="live-vals">
+          <li><code>(change)="setBirthDate(...)"</code></li>
+          <li><code>(click)="randomizeQuote()"</code></li>
+          <li><code>shareUrl()</code> synced ✅</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,123 @@
+<section class="mp-card weather-card" aria-label="Current Date, Time and Weather">
+  <header class="mp-card-header">
+    <span class="mp-mini-badge">
+      <span class="mp-mini-dot"></span>
+      微信小程序 · 司天监气象 (Sky &amp; Time Service)
+    </span>
+    <span class="mp-tag">实时信号 · Live Signals</span>
+  </header>
+
+  <div class="weather-card-body">
+    <!-- Left: Current Date, Live Clock & Traditional Chinese Shichen -->
+    <div class="clock-pane">
+      <div class="shichen-pill">
+        <span class="shichen-hanzi zh-serif">{{ clockService.shichen().hanzi }}</span>
+        <span class="shichen-meta">
+          {{ clockService.shichen().pinyin }} · {{ clockService.shichen().range }}
+        </span>
+      </div>
+
+      <div class="live-clock" aria-live="polite">
+        {{ clockService.timeString() }}
+      </div>
+
+      <div class="date-stack">
+        <p class="date-zh">{{ clockService.dateZh() }}</p>
+        <p class="date-en">{{ clockService.dateEn() }}</p>
+      </div>
+
+      <p class="greeting-line">
+        🏮 {{ clockService.shichen().greetingZh }} · {{ clockService.shichen().greetingEn }}
+        <span class="guardian-chip">
+          生肖时辰: {{ clockService.shichen().guardianZh }} ({{ clockService.shichen().guardianEn }})
+        </span>
+      </p>
+    </div>
+
+    <!-- Right: Weather Service Main Condition & City Controls -->
+    <div class="sky-pane">
+      <div class="city-toolbar">
+        <label class="sr-only" for="city-select">Select city</label>
+        <select
+          id="city-select"
+          class="city-select"
+          [value]="weatherService.selectedCity().id"
+          (change)="onCityChange($event)"
+        >
+          @for (city of weatherService.cities; track city.id) {
+            <option [value]="city.id">
+              {{ city.nameZh }} · {{ city.nameEn }}
+            </option>
+          }
+          @if (weatherService.selectedCity().id === 'my-location') {
+            <option value="my-location">📍 我的位置 · My Location</option>
+          }
+        </select>
+
+        <button
+          type="button"
+          class="wechat-btn-secondary icon-btn"
+          title="Use GPS Location"
+          (click)="weatherService.useGeolocation()"
+        >
+          📍 定位
+        </button>
+
+        <button
+          type="button"
+          class="wechat-btn-secondary icon-btn"
+          title="Refresh Weather"
+          (click)="weatherService.refresh()"
+        >
+          ↻ 刷新
+        </button>
+      </div>
+
+      @if (weatherService.loading()) {
+        <div class="weather-status">
+          <span class="pulse-dot"></span>
+          正在获取实时气象 · Fetching live weather...
+        </div>
+      } @else if (weatherService.weather(); as w) {
+        <div class="condition-main">
+          <div class="condition-icon" aria-hidden="true">{{ w.condition.icon }}</div>
+          <div class="condition-copy">
+            <div class="temp-row">
+              <span class="temp-value">{{ w.temperature }}°C</span>
+              <span class="condition-zh zh-serif">{{ w.condition.labelZh }}</span>
+              <span class="condition-pinyin">({{ w.condition.pinyin }})</span>
+            </div>
+            <p class="condition-en">
+              Main Condition: <strong>{{ w.condition.labelEn }}</strong> ·
+              {{ weatherService.selectedCity().nameZh }} {{ weatherService.selectedCity().nameEn }}
+            </p>
+            <p class="qi-note">{{ w.condition.qiNote }}</p>
+          </div>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-item">
+            <span class="metric-label">体感 Feels</span>
+            <span class="metric-val">{{ w.apparentTemperature }}°C</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">湿度 Humidity</span>
+            <span class="metric-val">{{ w.humidity }}%</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">风速 Wind</span>
+            <span class="metric-val">{{ w.windSpeed }} km/h</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">更新 Synced</span>
+            <span class="metric-val">{{ w.updatedAt }}</span>
+          </div>
+        </div>
+      }
+
+      @if (weatherService.error(); as errMsg) {
+        <p class="weather-error">{{ errMsg }}</p>
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,99 @@
+@let r = horoscopeService.reading();
+
+<section class="mp-card share-card" aria-label="Shareable Social Link">
+  <header class="mp-card-header">
+    <span class="mp-mini-badge">
+      <span class="mp-mini-dot"></span>
+      微信朋友圈 · 分享命理卡片 (Moments &amp; Social Share Link)
+    </span>
+    <span class="mp-tag">深层链接 · Deep Link</span>
+  </header>
+
+  <div class="share-body">
+    <!-- WeChat Moments Card Preview -->
+    <div class="moments-preview">
+      <div class="moments-avatar zh-serif">福</div>
+      <div class="moments-content">
+        <div class="moments-author">
+          <strong>我的朋友圈 · My WeChat Moments</strong>
+          <span class="moments-meta">刚刚 · Just now</span>
+        </div>
+
+        <p class="moments-caption">
+          {{ r.animal.emoji }} 测出了我的生肖五行：<strong>{{ r.fullTitleZh }} ({{ r.fullTitleEn }})</strong> ·
+          <strong>{{ r.force.hanzi }} ({{ r.force.nameEn }})</strong>！快来看看你的生辰守护力 ✨
+        </p>
+
+        <div class="shared-mini-card">
+          <div
+            class="mini-card-emblem zh-serif"
+            [style.background]="r.birthElement.colorHex"
+          >
+            {{ r.animal.hanzi }}
+          </div>
+          <div class="mini-card-info">
+            <p class="mini-card-title">
+              {{ r.fullTitleZh }} · {{ r.fullTitleEn }} ({{ r.sexagenaryZh }})
+            </p>
+            <p class="mini-card-quote">「{{ r.currentQuote.idiomZh }}」— {{ r.currentQuote.textEn }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shareable URL Box -->
+    <div class="url-section">
+      <label for="share-url-input" class="url-label">
+        🔗 专属分享链接 · Shareable Link for Socials (auto-updates with your birthday &amp; quote):
+      </label>
+
+      <div class="url-bar">
+        <input
+          id="share-url-input"
+          type="text"
+          readonly
+          class="url-input"
+          [value]="shareService.shareUrl()"
+          (click)="shareService.copyShareLink()"
+        >
+        <button
+          type="button"
+          class="wechat-btn-primary copy-btn"
+          (click)="shareService.copyShareLink()"
+        >
+          @if (shareService.copied()) {
+            ✅ 已复制 · Copied!
+          } @else {
+            📋 复制链接 · Copy Link
+          }
+        </button>
+      </div>
+    </div>
+
+    <!-- Social Buttons Row -->
+    <div class="socials-row">
+      @for (platform of shareService.socialLinks(); track platform.id) {
+        <a
+          class="social-pill"
+          [href]="platform.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          [style.--brand-color]="platform.colorHex"
+        >
+          <span class="social-badge">{{ platform.badge }}</span>
+          <span>{{ platform.labelEn }}</span>
+        </a>
+      }
+
+      @if (shareService.canNativeShare) {
+        <button
+          type="button"
+          class="wechat-btn-secondary"
+          (click)="shareService.triggerNativeShare()"
+        >
+          📤 系统分享 · Share...
+        </button>
+      }
+    </div>
+  </div>
+</section>

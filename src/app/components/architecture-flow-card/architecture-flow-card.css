@@ -1,0 +1,69 @@
+.flow-body {
+  padding: 16px 18px;
+}
+
+.pipeline-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.stage-box {
+  padding: 13px;
+  border-radius: 10px;
+  background: #f8faf8;
+  border: 1px solid #dfece3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stage-step {
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--wechat-green-dark);
+}
+
+.stage-box h4 {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--wechat-text-main);
+}
+
+.stage-box p {
+  margin: 0;
+  font-size: 0.77rem;
+  line-height: 1.4;
+  color: var(--wechat-text-sub);
+}
+
+.live-vals {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 0.75rem;
+  color: #2c3e32;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+code {
+  background: #eaf5ee;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: #15572e;
+}
+
+@media (max-width: 960px) {
+  .pipeline-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .pipeline-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,138 @@
+:root {
+  --wechat-green: #07c160;
+  --wechat-green-dark: #06ad56;
+  --wechat-bubble-self: #95ec69;
+  --wechat-canvas: #ededed;
+  --wechat-list-bg: #f7f7f7;
+  --wechat-rail-bg: #2e2e2e;
+  --wechat-card-bg: #ffffff;
+  --wechat-border: #e0e0e0;
+  --wechat-text-main: #191919;
+  --wechat-text-sub: #666666;
+  --wechat-text-muted: #999999;
+  --seal-red: #c83c23;
+  --seal-red-soft: #fdf0ed;
+  --imperial-gold: #b8860b;
+
+  --font-sans: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei',
+    -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif-zh: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: var(--font-sans);
+  background-color: #dcdcdc;
+  color: var(--wechat-text-main);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+/* Shared WeChat Mini-Program Card Tokens */
+.mp-card {
+  background: var(--wechat-card-bg);
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+
+.mp-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #fafafa;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 0.78rem;
+  color: var(--wechat-text-sub);
+}
+
+.mp-mini-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--wechat-text-main);
+}
+
+.mp-mini-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wechat-green);
+  display: inline-block;
+}
+
+.mp-tag {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef9f2;
+  color: var(--wechat-green-dark);
+  font-weight: 600;
+}
+
+.wechat-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: none;
+  background: var(--wechat-green);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.wechat-btn-primary:hover {
+  background: var(--wechat-green-dark);
+}
+
+.wechat-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.wechat-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--wechat-border);
+  background: #f8f8f8;
+  color: var(--wechat-text-main);
+  font-weight: 500;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.wechat-btn-secondary:hover {
+  background: #efefef;
+  border-color: #cccccc;
+}
+
+.zh-serif {
+  font-family: var(--font-serif-zh);
+}

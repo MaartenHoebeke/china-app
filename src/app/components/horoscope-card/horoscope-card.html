@@ -1,0 +1,223 @@
+@let r = horoscopeService.reading();
+
+<section class="mp-card horoscope-card" aria-label="Chinese Horoscope, Element and Force">
+  <header class="mp-card-header">
+    <span class="mp-mini-badge">
+      <span class="mp-mini-dot"></span>
+      微信小程序 · 生肖五行命理 (Chinese Zodiac, Force &amp; Element)
+    </span>
+    <span class="mp-tag">{{ r.sexagenaryZh }} · {{ r.sexagenaryPinyin }}</span>
+  </header>
+
+  <div class="horoscope-body">
+    <!-- Birthday Input Bar -->
+    <div class="bday-bar">
+      <div class="bday-field">
+        <label for="bday-input" class="bday-label">
+          🎂 出生日期 · Your Birthday:
+        </label>
+        <input
+          id="bday-input"
+          type="date"
+          class="bday-input"
+          [value]="horoscopeService.birthDate()"
+          min="1940-01-01"
+          max="2035-12-31"
+          (change)="onBirthdayChange($event)"
+        >
+      </div>
+
+      <div class="preset-chips" aria-label="Sample birthdays">
+        @for (preset of presetBirthdays; track preset.date) {
+          <button
+            type="button"
+            class="preset-chip"
+            [class.active]="horoscopeService.birthDate() === preset.date"
+            (click)="selectPreset(preset.date)"
+          >
+            {{ preset.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (r.adjustedForLunarNewYear) {
+      <div class="lunar-notice" role="status">
+        🧧 <strong>春节历法校准 · Lunar New Year Rule:</strong>
+        {{ r.birthDate }} falls before Chinese New Year (春节) of {{ r.gregorianYear }},
+        so your zodiac belongs to Lunar Year <strong>{{ r.lunarYear }} ({{ r.sexagenaryZh }})</strong>!
+      </div>
+    }
+
+    <!-- Hero Seal + Animal Overview -->
+    <div class="zodiac-hero">
+      <div class="seal-wrapper">
+        <div class="red-seal zh-serif" [attr.aria-label]="r.animal.nameEn">
+          <span class="seal-branch">{{ r.animal.earthlyBranchZh }}</span>
+          <span class="seal-char">{{ r.animal.hanzi }}</span>
+        </div>
+        <span class="seal-caption">传统印章 · Zodiac Seal</span>
+      </div>
+
+      <div class="hero-details">
+        <div class="hero-title-row">
+          <span class="animal-emoji" aria-hidden="true">{{ r.animal.emoji }}</span>
+          <h2 class="hero-title">
+            <span class="zh-serif">{{ r.fullTitleZh }}</span>
+            <span class="title-divider">·</span>
+            <span>{{ r.fullTitleEn }}</span>
+          </h2>
+          <span
+            class="element-pill"
+            [style.background]="r.birthElement.softBgHex"
+            [style.color]="r.birthElement.colorHex"
+          >
+            五行属{{ r.birthElement.hanzi }} · {{ r.birthElement.nameEn }}
+          </span>
+          <span class="force-pill" [class.yin]="r.force.key === 'yin'">
+            ☯ {{ r.force.hanzi }} · {{ r.force.nameEn }}
+          </span>
+        </div>
+
+        <p class="hero-sub">
+          生肖 <strong>{{ r.animal.hanzi }} ({{ r.animal.pinyin }} · {{ r.animal.nameEn }})</strong>
+          · 天干地支 <strong>{{ r.sexagenaryZh }} ({{ r.sexagenaryPinyin }})</strong>
+          · 农历 {{ r.lunarYear }}
+        </p>
+
+        <div class="strengths-row">
+          @for (trait of r.animal.coreStrengths; track trait) {
+            <span class="strength-badge">{{ trait }}</span>
+          }
+        </div>
+
+        <div class="lucky-grid">
+          <div class="lucky-cell">
+            <span class="lucky-key">吉祥数字 Lucky Nos.</span>
+            <span class="lucky-val">{{ r.animal.luckyNumbers.join(' · ') }}</span>
+          </div>
+          <div class="lucky-cell">
+            <span class="lucky-key">幸运色彩 Lucky Colors</span>
+            <span class="lucky-val">{{ r.animal.luckyColorsZh }} ({{ r.animal.luckyColorsEn }})</span>
+          </div>
+          <div class="lucky-cell">
+            <span class="lucky-key">三合贵人 Best Match</span>
+            <span class="lucky-val">{{ r.animal.compatibleZh }} ({{ r.animal.compatibleEn }})</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two-Column Birthday Force (阴阳) & Element (五行) Breakdown -->
+    <div class="force-element-grid">
+      <!-- Birthday Zodiac Force (Yin / Yang) -->
+      <article class="sub-panel force-panel" [class.yin-theme]="r.force.key === 'yin'">
+        <div class="panel-top">
+          <span class="panel-kicker">生辰阴阳之力 · Birthday Zodiac Force</span>
+          <span class="taiji-symbol" aria-hidden="true">☯ {{ r.force.symbol }}</span>
+        </div>
+
+        <div class="force-headline">
+          <span class="big-hanzi zh-serif">{{ r.force.hanzi }}</span>
+          <div>
+            <h3>{{ r.force.nameEn }} ({{ r.force.pinyin }})</h3>
+            <p class="panel-desc">{{ r.force.energySummary }}</p>
+          </div>
+        </div>
+
+        <blockquote class="classic-motto">
+          <p class="motto-zh zh-serif">「{{ r.force.mottoZh }}」</p>
+          <p class="motto-pinyin">{{ r.force.mottoPinyin }}</p>
+          <p class="motto-en">{{ r.force.mottoEn }}</p>
+        </blockquote>
+
+        <div class="mini-tags">
+          @for (ft of r.force.traits; track ft) {
+            <span class="mini-tag">{{ ft }}</span>
+          }
+        </div>
+      </article>
+
+      <!-- Birthday Element & Animal Intrinsic Element (Wu Xing) -->
+      <article
+        class="sub-panel element-panel"
+        [style.border-color]="r.birthElement.colorHex + '40'"
+      >
+        <div class="panel-top">
+          <span class="panel-kicker">生辰五行元素 · Birthday &amp; Animal Elements</span>
+          <span class="virtue-chip" [style.color]="r.birthElement.colorHex">
+            {{ r.birthElement.virtueZh }}
+          </span>
+        </div>
+
+        <div class="element-headline">
+          <span
+            class="big-hanzi element-hanzi zh-serif"
+            [style.background]="r.birthElement.softBgHex"
+            [style.color]="r.birthElement.colorHex"
+          >
+            {{ r.birthElement.hanzi }}
+          </span>
+          <div>
+            <h3>
+              {{ r.birthElement.nameEn }} Element ({{ r.birthElement.pinyin }})
+              <span class="stem-note">· 天干 {{ r.heavenlyStemZh }}</span>
+            </h3>
+            <p class="panel-desc">{{ r.birthElement.description }}</p>
+          </div>
+        </div>
+
+        <div class="intrinsic-box">
+          <span>
+            🐾 <strong>生肖本命五行 · Animal Fixed Element:</strong>
+            {{ r.animal.hanzi }} ({{ r.animal.nameEn }}) naturally carries
+            <strong>{{ r.intrinsicElement.hanzi }} {{ r.intrinsicElement.nameEn }}</strong>
+            ({{ r.birthElement.directionZh }} · {{ r.birthElement.seasonZh }} {{ r.birthElement.seasonEn }}).
+          </span>
+        </div>
+
+        <!-- Five Elements Cycle Strip -->
+        <div class="wuxing-strip" aria-label="Five Elements Cycle">
+          @for (el of horoscopeService.fiveElementsList; track el.key) {
+            <div
+              class="wuxing-node"
+              [class.active-birth]="el.key === r.birthElement.key"
+              [class.active-fixed]="el.key === r.intrinsicElement.key"
+              [style.--el-color]="el.colorHex"
+            >
+              <span class="wx-char zh-serif">{{ el.hanzi }}</span>
+              <span class="wx-en">{{ el.nameEn }}</span>
+            </div>
+          }
+        </div>
+      </article>
+    </div>
+
+    <!-- Random Quote / Feature of the User's Chinese Horoscope -->
+    <div class="quote-scroll">
+      <div class="quote-header">
+        <div class="quote-badge-group">
+          <span class="quote-seal">箴言</span>
+          <span class="quote-cat">
+            {{ r.currentQuote.categoryZh }} · {{ r.currentQuote.categoryEn }}
+          </span>
+          <span class="quote-counter">
+            #{{ r.quoteIndex + 1 }} / {{ r.animal.quotes.length }}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          class="wechat-btn-primary"
+          (click)="horoscopeService.randomizeQuote()"
+        >
+          🎲 换一句 · Random Quote
+        </button>
+      </div>
+
+      <p class="quote-idiom zh-serif">「{{ r.currentQuote.idiomZh }}」</p>
+      <p class="quote-pinyin">{{ r.currentQuote.idiomPinyin }}</p>
+      <p class="quote-en">{{ r.currentQuote.textEn }}</p>
+    </div>
+  </div>
+</section>

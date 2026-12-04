@@ -1,0 +1,331 @@
+@let r = horoscopeService.reading();
+
+<div class="wechat-shell">
+  <!-- 1. Desktop WeChat Dark Left Icon Rail -->
+  <aside class="wechat-rail" aria-label="WeChat Main Navigation">
+    <div class="rail-top">
+      <div class="my-avatar zh-serif" title="微信 · 天命通">
+        {{ r.animal.hanzi }}
+        <span class="online-dot"></span>
+      </div>
+
+      <nav class="rail-nav">
+        <button
+          type="button"
+          class="rail-btn"
+          [class.active]="activeTab() === 'all'"
+          title="微信综合 · All Feed"
+          (click)="selectTab('all')"
+        >
+          <span class="rail-icon">💬</span>
+          <span class="rail-lbl">微信</span>
+        </button>
+
+        <button
+          type="button"
+          class="rail-btn"
+          [class.active]="activeTab() === 'horoscope'"
+          title="生肖五行 · Horoscope"
+          (click)="selectTab('horoscope')"
+        >
+          <span class="rail-icon">🐉</span>
+          <span class="rail-lbl">命理</span>
+        </button>
+
+        <button
+          type="button"
+          class="rail-btn"
+          [class.active]="activeTab() === 'weather'"
+          title="实时天气 · Weather"
+          (click)="selectTab('weather')"
+        >
+          <span class="rail-icon">⛅</span>
+          <span class="rail-lbl">天气</span>
+        </button>
+
+        <button
+          type="button"
+          class="rail-btn"
+          [class.active]="activeTab() === 'share'"
+          title="朋友圈 · Share"
+          (click)="selectTab('share')"
+        >
+          <span class="rail-icon">🧭</span>
+          <span class="rail-lbl">朋友圈</span>
+        </button>
+
+        <button
+          type="button"
+          class="rail-btn"
+          [class.active]="activeTab() === 'flow'"
+          title="代码流向 · Signals Flow"
+          (click)="selectTab('flow')"
+        >
+          <span class="rail-icon">⚡</span>
+          <span class="rail-lbl">架构</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="rail-bottom">
+      <div class="fu-stamp zh-serif" title="福 · Good Fortune">福</div>
+    </div>
+  </aside>
+
+  <!-- 2. Desktop WeChat Conversation List Column -->
+  <aside class="wechat-sidebar" aria-label="WeChat Official Accounts">
+    <div class="sidebar-search">
+      <input
+        type="search"
+        class="search-input"
+        placeholder="🔍 搜索服务号 · Search..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+      >
+    </div>
+
+    <div class="channel-list">
+      @for (ch of channels(); track ch.id) {
+        <button
+          type="button"
+          class="channel-item"
+          [class.selected]="activeTab() === ch.id"
+          (click)="selectTab(ch.id)"
+        >
+          <div class="channel-avatar zh-serif" [style.background]="ch.avatarBg">
+            {{ ch.avatarZh }}
+          </div>
+          <div class="channel-info">
+            <div class="channel-row-top">
+              <span class="channel-title">{{ ch.titleZh }}</span>
+              <span class="channel-time">{{ ch.time }}</span>
+            </div>
+            <span class="channel-sub-en">{{ ch.titleEn }}</span>
+            <p class="channel-preview">{{ ch.preview }}</p>
+          </div>
+        </button>
+      }
+    </div>
+  </aside>
+
+  <!-- 3. Main WeChat Chat Stream & Mini-Program Workspace -->
+  <main class="wechat-main">
+    <!-- Top WeChat Title Bar -->
+    <header class="wechat-topbar">
+      <div class="topbar-left">
+        <span class="wechat-logo-pill">微信 WeChat</span>
+        <div>
+          <h1 class="topbar-title">
+            <span class="zh-serif">天命通</span> · Chinese Horoscope &amp; Sky
+          </h1>
+          <p class="topbar-subtitle">
+            {{ clockService.dateZh() }} · {{ clockService.timeString() }} ·
+            {{ weatherService.mainSummary() }}
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button
+          type="button"
+          class="flow-pill-btn"
+          [class.active]="activeTab() === 'flow'"
+          (click)="selectTab(activeTab() === 'flow' ? 'all' : 'flow')"
+        >
+          ⚡ {{ activeTab() === 'flow' ? '返回主页 · Back to All' : 'Signals Flow · 代码流向' }}
+        </button>
+      </div>
+    </header>
+
+    <!-- Shared Deep-Link Welcome Banner (shown when opened from a shared URL) -->
+    @if (shareService.openedFromSharedLink()) {
+      <div class="shared-link-banner" role="status">
+        <span>
+          🧧 <strong>来自好友分享 · Shared Horoscope Card Loaded:</strong>
+          Showing birthday <strong>{{ horoscopeService.birthDate() }}</strong>
+          ({{ r.fullTitleZh }} · {{ r.fullTitleEn }}). Pick your own birthday below anytime!
+        </span>
+        <button
+          type="button"
+          class="banner-close"
+          (click)="shareService.dismissSharedBanner()"
+        >
+          ✕
+        </button>
+      </div>
+    }
+
+    <!-- Scrollable WeChat Chat Canvas (#EDEDED) -->
+    <div class="wechat-feed">
+      <div class="chat-timestamp">
+        <span>{{ clockService.dateZh() }} {{ clockService.shortTime() }}</span>
+      </div>
+
+      <!-- Intro Official Account Greeting Bubble -->
+      <div class="chat-row">
+        <div class="msg-avatar master-avatar zh-serif">师</div>
+        <div class="msg-bubble-wrap">
+          <span class="msg-sender">天命大师 · Master Tianming (Official Account 公众号)</span>
+          <div class="msg-text-bubble">
+            你好！欢迎来到 <strong>微信 · 天命通</strong> 🏮 Enter your birthday to reveal your
+            <strong>Chinese Zodiac Animal (生肖)</strong>, <strong>Five Element (五行)</strong>,
+            <strong>Yin/Yang Force (阴阳)</strong>, live <strong>Weather (实时天气)</strong>, and a
+            shareable social card!
+          </div>
+        </div>
+      </div>
+
+      <!-- Weather & Date/Time Service Card -->
+      @if (activeTab() === 'all' || activeTab() === 'weather') {
+        <div class="chat-row card-row">
+          <div class="msg-avatar sky-avatar zh-serif">天</div>
+          <div class="msg-card-wrap">
+            <app-weather-time-card />
+          </div>
+        </div>
+      }
+
+      <!-- Horoscope, Element, Force & Random Quote Card -->
+      @if (activeTab() === 'all' || activeTab() === 'horoscope') {
+        <div class="chat-row card-row">
+          <div class="msg-avatar seal-avatar zh-serif">{{ r.animal.hanzi }}</div>
+          <div class="msg-card-wrap">
+            <app-horoscope-card />
+          </div>
+        </div>
+      }
+
+      <!-- Social Share & Moments Card -->
+      @if (activeTab() === 'all' || activeTab() === 'share') {
+        <div class="chat-row card-row">
+          <div class="msg-avatar gold-avatar zh-serif">友</div>
+          <div class="msg-card-wrap">
+            <app-social-share-card />
+          </div>
+        </div>
+      }
+
+      <!-- Architecture Flow Study Card -->
+      @if (activeTab() === 'flow') {
+        <div class="chat-row card-row">
+          <div class="msg-avatar flow-avatar zh-serif">码</div>
+          <div class="msg-card-wrap">
+            <app-architecture-flow-card />
+          </div>
+        </div>
+      }
+
+      <!-- Interactive User <-> Master WeChat Messages -->
+      @for (msg of customMessages(); track msg.id) {
+        <div class="chat-row" [class.self-row]="msg.sender === 'user'">
+          <div
+            class="msg-avatar zh-serif"
+            [class.self-avatar]="msg.sender === 'user'"
+            [class.master-avatar]="msg.sender === 'master'"
+          >
+            {{ msg.authorZh }}
+          </div>
+          <div class="msg-bubble-wrap">
+            <div class="msg-text-bubble" [class.self-bubble]="msg.sender === 'user'">
+              {{ msg.text }}
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Bottom WeChat Official Account Action & Chat Composer Bar -->
+    <footer class="wechat-composer">
+      <div class="quick-menu-strip">
+        <button
+          type="button"
+          class="quick-menu-btn"
+          (click)="horoscopeService.randomizeQuote()"
+        >
+          🎲 换一句 · Random Quote
+        </button>
+        <button
+          type="button"
+          class="quick-menu-btn"
+          (click)="weatherService.refresh()"
+        >
+          🌤️ 刷新天气 · Weather
+        </button>
+        <button
+          type="button"
+          class="quick-menu-btn"
+          (click)="shareService.copyShareLink()"
+        >
+          @if (shareService.copied()) {
+            ✅ 已复制链接!
+          } @else {
+            🔗 复制分享 · Copy Link
+          }
+        </button>
+      </div>
+
+      <form class="composer-form" (ngSubmit)="sendChatMessage()">
+        <input
+          type="text"
+          name="chatDraft"
+          class="composer-input"
+          placeholder="发送消息求签 · Send a WeChat message for a fresh fortune..."
+          [ngModel]="draftMessage()"
+          (ngModelChange)="draftMessage.set($event)"
+        >
+        <button type="submit" class="wechat-btn-primary send-btn">
+          发送 · Send
+        </button>
+      </form>
+    </footer>
+
+    <!-- Mobile Bottom WeChat Navigation Bar -->
+    <nav class="mobile-tabbar" aria-label="Mobile WeChat Tabs">
+      <button
+        type="button"
+        class="mob-tab"
+        [class.active]="activeTab() === 'all'"
+        (click)="selectTab('all')"
+      >
+        <span class="mob-icon">💬</span>
+        <span>微信 All</span>
+      </button>
+      <button
+        type="button"
+        class="mob-tab"
+        [class.active]="activeTab() === 'horoscope'"
+        (click)="selectTab('horoscope')"
+      >
+        <span class="mob-icon">🐉</span>
+        <span>命理 Zodiac</span>
+      </button>
+      <button
+        type="button"
+        class="mob-tab"
+        [class.active]="activeTab() === 'weather'"
+        (click)="selectTab('weather')"
+      >
+        <span class="mob-icon">⛅</span>
+        <span>天气 Sky</span>
+      </button>
+      <button
+        type="button"
+        class="mob-tab"
+        [class.active]="activeTab() === 'share'"
+        (click)="selectTab('share')"
+      >
+        <span class="mob-icon">🧭</span>
+        <span>分享 Share</span>
+      </button>
+      <button
+        type="button"
+        class="mob-tab"
+        [class.active]="activeTab() === 'flow'"
+        (click)="selectTab('flow')"
+      >
+        <span class="mob-icon">⚡</span>
+        <span>架构 Flow</span>
+      </button>
+    </nav>
+  </main>
+</div>
