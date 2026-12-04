@@ -16,6 +16,7 @@ export const PRESET_CITIES: readonly CityOption[] = [
     regionZh: '比利时 · Belgium',
     latitude: 50.8503,
     longitude: 4.3517,
+    timezone: 'Europe/Brussels',
   },
   {
     id: 'amsterdam',
@@ -25,6 +26,7 @@ export const PRESET_CITIES: readonly CityOption[] = [
     regionZh: '荷兰 · Netherlands',
     latitude: 52.3676,
     longitude: 4.9041,
+    timezone: 'Europe/Amsterdam',
   },
   {
     id: 'beijing',
@@ -34,6 +36,7 @@ export const PRESET_CITIES: readonly CityOption[] = [
     regionZh: '中国 · China',
     latitude: 39.9042,
     longitude: 116.4074,
+    timezone: 'Asia/Shanghai',
   },
   {
     id: 'shanghai',
@@ -43,6 +46,7 @@ export const PRESET_CITIES: readonly CityOption[] = [
     regionZh: '中国 · China',
     latitude: 31.2304,
     longitude: 121.4737,
+    timezone: 'Asia/Shanghai',
   },
   {
     id: 'chengdu',
@@ -52,6 +56,7 @@ export const PRESET_CITIES: readonly CityOption[] = [
     regionZh: '四川 · Sichuan',
     latitude: 30.5728,
     longitude: 104.0668,
+    timezone: 'Asia/Shanghai',
   },
   {
     id: 'hongkong',
@@ -61,6 +66,7 @@ export const PRESET_CITIES: readonly CityOption[] = [
     regionZh: '中国 · China',
     latitude: 22.3193,
     longitude: 114.1694,
+    timezone: 'Asia/Hong_Kong',
   },
 ];
 
@@ -70,6 +76,7 @@ export class WeatherService {
 
   // Private writable state signals (Service layer)
   readonly #selectedCity = signal<CityOption>(PRESET_CITIES[0]);
+  readonly #activeTimezone = signal<string>(PRESET_CITIES[0].timezone);
   readonly #weather = signal<WeatherState | null>(null);
   readonly #loading = signal<boolean>(false);
   readonly #error = signal<string | null>(null);
@@ -77,6 +84,7 @@ export class WeatherService {
   // Public read-only signals & computed derivations
   readonly cities = PRESET_CITIES;
   readonly selectedCity = this.#selectedCity.asReadonly();
+  readonly activeTimezone = this.#activeTimezone.asReadonly();
   readonly weather = this.#weather.asReadonly();
   readonly loading = this.#loading.asReadonly();
   readonly error = this.#error.asReadonly();
@@ -97,6 +105,7 @@ export class WeatherService {
     const found = this.cities.find((c) => c.id === cityId);
     if (found) {
       this.#selectedCity.set(found);
+      this.#activeTimezone.set(found.timezone);
       this.fetchWeatherForCity(found);
     }
   }
@@ -110,6 +119,9 @@ export class WeatherService {
     this.#loading.set(true);
     this.#error.set(null);
 
+    const browserTz =
+      Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Brussels';
+
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const customCity: CityOption = {
@@ -120,8 +132,10 @@ export class WeatherService {
           regionZh: '当前定位 · GPS',
           latitude: Number(pos.coords.latitude.toFixed(4)),
           longitude: Number(pos.coords.longitude.toFixed(4)),
+          timezone: browserTz,
         };
         this.#selectedCity.set(customCity);
+        this.#activeTimezone.set(browserTz);
         this.fetchWeatherForCity(customCity);
       },
       () => {
@@ -148,6 +162,9 @@ export class WeatherService {
 
     this.http.get<OpenMeteoResponse>(url).subscribe({
       next: (res) => {
+        const resolvedTz = res.timezone || city.timezone;
+        this.#activeTimezone.set(resolvedTz);
+
         const isDay = res.current.is_day === 1;
         const condition = this.mapWmoCode(res.current.weather_code, isDay);
 
@@ -159,6 +176,7 @@ export class WeatherService {
           isDay,
           condition,
           updatedAt: new Date().toLocaleTimeString('en-GB', {
+            timeZone: resolvedTz,
             hour: '2-digit',
             minute: '2-digit',
           }),

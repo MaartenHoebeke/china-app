@@ -15,16 +15,34 @@
   border: 1px solid #dcefe2;
 }
 
+.clock-pills-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .shichen-pill {
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
   gap: 8px;
   padding: 4px 10px;
   border-radius: 999px;
   background: #ffffff;
   border: 1px solid #d4eadb;
   font-size: 0.78rem;
+}
+
+.tz-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #e7f6ed;
+  color: #1c5f38;
+  font-size: 0.74rem;
+  font-weight: 600;
 }
 
 .shichen-hanzi {

@@ -10,11 +10,14 @@
   <div class="weather-card-body">
     <!-- Left: Current Date, Live Clock & Traditional Chinese Shichen -->
     <div class="clock-pane">
-      <div class="shichen-pill">
-        <span class="shichen-hanzi zh-serif">{{ clockService.shichen().hanzi }}</span>
-        <span class="shichen-meta">
-          {{ clockService.shichen().pinyin }} · {{ clockService.shichen().range }}
-        </span>
+      <div class="clock-pills-row">
+        <div class="shichen-pill">
+          <span class="shichen-hanzi zh-serif">{{ clockService.shichen().hanzi }}</span>
+          <span class="shichen-meta">
+            {{ clockService.shichen().pinyin }} · {{ clockService.shichen().range }}
+          </span>
+        </div>
+        <span class="tz-badge">🌏 {{ clockService.timezoneLabel() }}</span>
       </div>
 
       <div class="live-clock" aria-live="polite">

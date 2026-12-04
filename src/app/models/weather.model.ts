@@ -6,6 +6,7 @@ export interface CityOption {
   regionZh: string;
   latitude: number;
   longitude: number;
+  timezone: string;
 }
 
 export interface WeatherConditionInfo {
@@ -28,6 +29,7 @@ export interface WeatherState {
 }
 
 export interface OpenMeteoResponse {
+  timezone?: string;
   current: {
     time: string;
     temperature_2m: number;

@@ -1,4 +1,5 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { WeatherService } from './weather.service';
 
 export interface ShichenPeriod {
   hanzi: string;
@@ -10,7 +11,15 @@ export interface ShichenPeriod {
   greetingEn: string;
 }
 
-const WEEKDAYS_ZH = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'] as const;
+const WEEKDAY_MAP_ZH: Record<string, string> = {
+  Sun: '星期日',
+  Mon: '星期一',
+  Tue: '星期二',
+  Wed: '星期三',
+  Thu: '星期四',
+  Fri: '星期五',
+  Sat: '星期六',
+};
 
 const SHICHEN_LIST: readonly ShichenPeriod[] = [
   {
@@ -126,32 +135,72 @@ const SHICHEN_LIST: readonly ShichenPeriod[] = [
 @Injectable({ providedIn: 'root' })
 export class ClockService {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly weatherService = inject(WeatherService);
 
   // Private writable signal updated every second
   readonly #now = signal<Date>(new Date());
 
-  // Public read-only & computed signals consumed by components/views
-  readonly now = this.#now.asReadonly();
-
-  readonly timeString = computed(() => {
+  // Extract date/time components in the active region's IANA timezone
+  private readonly zonedParts = computed(() => {
     const date = this.#now();
-    return date.toLocaleTimeString('en-GB', {
+    const tz = this.weatherService.activeTimezone();
+
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      weekday: 'short',
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
-    });
+      hourCycle: 'h23',
+      timeZoneName: 'shortOffset',
+    }).formatToParts(date);
+
+    const get = (type: Intl.DateTimeFormatPartTypes): string =>
+      parts.find((p) => p.type === type)?.value ?? '';
+
+    const rawHour = Number(get('hour'));
+    const hour = Number.isNaN(rawHour) ? 0 : rawHour % 24;
+
+    return {
+      year: get('year'),
+      month: get('month'),
+      day: get('day'),
+      weekdayShort: get('weekday'),
+      hourStr: String(hour).padStart(2, '0'),
+      hourNum: hour,
+      minute: get('minute'),
+      second: get('second'),
+      offset: get('timeZoneName') || tz,
+      timeZone: tz,
+    };
+  });
+
+  // Public read-only & computed signals consumed by components/views
+  readonly now = this.#now.asReadonly();
+
+  readonly timezoneLabel = computed(() => {
+    const z = this.zonedParts();
+    const city = this.weatherService.selectedCity();
+    return `${city.nameZh} · ${city.nameEn} (${z.offset})`;
+  });
+
+  readonly timeString = computed(() => {
+    const z = this.zonedParts();
+    return `${z.hourStr}:${z.minute}:${z.second}`;
   });
 
   readonly shortTime = computed(() => {
-    const date = this.#now();
-    return date.toLocaleTimeString('en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    const z = this.zonedParts();
+    return `${z.hourStr}:${z.minute}`;
   });
 
   readonly dateEn = computed(() => {
+    const tz = this.weatherService.activeTimezone();
     return this.#now().toLocaleDateString('en-US', {
+      timeZone: tz,
       weekday: 'long',
       year: 'numeric',
       month: 'short',
@@ -160,16 +209,13 @@ export class ClockService {
   });
 
   readonly dateZh = computed(() => {
-    const d = this.#now();
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    const weekday = WEEKDAYS_ZH[d.getDay()];
-    return `${year}年${month}月${day}日 · ${weekday}`;
+    const z = this.zonedParts();
+    const weekday = WEEKDAY_MAP_ZH[z.weekdayShort] ?? '星期';
+    return `${z.year}年${z.month}月${z.day}日 · ${weekday}`;
   });
 
   readonly shichen = computed<ShichenPeriod>(() => {
-    const hour = this.#now().getHours();
+    const hour = this.zonedParts().hourNum;
     const index = Math.floor(((hour + 1) % 24) / 2);
     return SHICHEN_LIST[index];
   });
